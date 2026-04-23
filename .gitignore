@@ -1,0 +1,52 @@
+# Local orchestration / notes
+.omx/
+TASK_MEMORY.md
+
+# Build outputs
+edge-maintain-goahead
+src/*.o
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Node / Playwright local artifacts
+playwright-tests/node_modules/
+playwright-tests/test-results/
+
+# Runtime-generated project state
+logs/
+uploads/
+tmp/
+data/cases/
+data/cases.json
+data/inference_tasks.json
+data/node_state.json
+data/review_records.json
+data/runtime_config.json
+data/trace_records.json
+data/upgrade_tasks.json
+runtime/edge-maintain-goahead.log
+
+# Model weights and generated inference assets
+runtime/pytorch_models/t1ce/*.pth
+runtime/onnx_models/*.onnx
+runtime/rknn_models/*.rknn
+check0_base_optimize.onnx
+check1_fold_constant.onnx
+check3_fuse_ops.onnx
+
+# Temporary binary/data bundles
+*.zip
+*.docx
+test_piture/
+测试图片/
+
+# Local certificates / secrets
+self.key
+self.crt
+
+# OS noise
+Thumbs.db
+.DS_Store

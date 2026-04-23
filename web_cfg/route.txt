@@ -1,0 +1,34 @@
+#
+# edge_maintain_prj route configuration
+#
+
+route uri=/action/mylogin handler=action
+route uri=/action/overview handler=action
+route uri=/action/syslog handler=action
+route uri=/action/lastlog handler=action
+route uri=/action/maintenanceSummary handler=action
+route uri=/action/nodeSnapshot handler=action
+route uri=/action/nodeHeartbeat handler=action
+route uri=/action/logSnapshot handler=action
+route uri=/action/nodeServices handler=action
+route uri=/action/lungAppSnapshot handler=action
+route uri=/action/lungAppProfile handler=action
+route uri=/action/lungAppAutoDetect handler=action
+route uri=/action/upgradeSnapshot handler=action
+route uri=/action/maintenanceAction handler=action
+route uri=/action/upgradeChannels handler=action
+route uri=/action/traceRecords handler=action
+route uri=/action/traceSnapshot handler=action
+route uri=/action/caseSummary handler=action
+route uri=/action/caseUpload handler=action
+route uri=/action/caseClear handler=action
+route uri=/action/runtimeConfig handler=action
+route uri=/action/runInference handler=action
+route uri=/action/visualizationSnapshot handler=action
+route uri=/action/reportSnapshot handler=action
+route uri=/action/reportExport handler=action
+route uri=/action/reviewAction handler=action
+route uri=/action/caseAsset handler=action
+
+route uri=/jst extensions=jst,asp,html handler=jst
+route uri=/

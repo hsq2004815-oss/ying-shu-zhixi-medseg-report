@@ -1,0 +1,4 @@
+#
+# edge_maintain_prj auth configuration
+# login is currently handled by src/loginmanage.c
+#

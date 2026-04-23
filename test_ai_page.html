@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI分析功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            white-space: pre-wrap;
+        }
+        .loading {
+            color: #6c757d;
+            font-style: italic;
+        }
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            color: #28a745;
+            background: #d4edda;
+            padding: 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>千问 AI 图片分析功能测试</h1>
+        
+        <div class="test-section">
+            <h2>测试1: 检查配置文件</h2>
+            <button onclick="testConfig()">检查配置</button>
+            <div id="config-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>测试2: 检查千问接口配置</h2>
+            <button onclick="testQwenConfig()">检查接口状态</button>
+            <div id="qwen-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>测试3: 模拟图片上传</h2>
+            <input type="file" id="test-image" accept="image/*">
+            <button onclick="testImageUpload()">测试上传</button>
+            <div id="upload-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>测试4: 完整AI分析流程</h2>
+            <p>选择图片并输入提示词：</p>
+            <input type="file" id="ai-image" accept="image/*"><br><br>
+            <textarea id="ai-prompt" rows="3" cols="80" placeholder="输入分析提示词...">请描述这张图片的内容</textarea><br><br>
+            <button onclick="testFullAnalysis()">执行完整分析</button>
+            <div id="analysis-result"></div>
+        </div>
+    </div>
+
+    <script>
+        const config = {
+            qwenApiUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+            model: "qwen-vl-plus-latest"
+        };
+
+        async function testConfig() {
+            const resultDiv = document.getElementById('config-result');
+            resultDiv.innerHTML = '<div class="loading">检查配置中...</div>';
+            
+            try {
+                const configCheck = {
+                    apiUrl: config.qwenApiUrl,
+                    model: config.model,
+                    status: config.qwenApiUrl ? '已配置' : '未配置'
+                };
+                
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <strong>配置检查完成</strong><br>
+                        接口地址: ${configCheck.apiUrl}<br>
+                        模型: ${configCheck.model}<br>
+                        状态: ${configCheck.status}
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">配置检查失败: ${error.message}</div>`;
+            }
+        }
+
+        async function testQwenConfig() {
+            const resultDiv = document.getElementById('qwen-result');
+            resultDiv.innerHTML = '<div class="loading">检查千问接口配置中...</div>';
+
+            try {
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <strong>千问接口配置正常</strong><br>
+                        接口地址: ${config.qwenApiUrl}<br>
+                        模型: ${config.model}<br>
+                        调用模式: 前端直连阿里云百炼 OpenAI 兼容接口
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">千问配置检查失败: ${error.message}</div>`;
+            }
+        }
+
+        async function testImageUpload() {
+            const fileInput = document.getElementById('test-image');
+            const resultDiv = document.getElementById('upload-result');
+            
+            if (!fileInput.files || fileInput.files.length === 0) {
+                resultDiv.innerHTML = '<div class="error">请先选择图片文件</div>';
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            resultDiv.innerHTML = `<div class="loading">测试图片读取: ${file.name} (${(file.size/1024).toFixed(1)}KB)</div>`;
+            
+            try {
+                const dataUrl = await fileToDataUrl(file);
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        图片读取成功！<br>
+                        Data URL 前缀: ${dataUrl.slice(0, 80)}...
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">图片读取失败: ${error.message}</div>`;
+            }
+        }
+
+        async function testFullAnalysis() {
+            const fileInput = document.getElementById('ai-image');
+            const promptInput = document.getElementById('ai-prompt');
+            const resultDiv = document.getElementById('analysis-result');
+            
+            if (!fileInput.files || fileInput.files.length === 0) {
+                resultDiv.innerHTML = '<div class="error">请先选择图片文件</div>';
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            const prompt = promptInput.value || '请描述这张图片的内容';
+            const apiKey = window.localStorage.getItem('qwen_api_key') || '';
+
+            if (!apiKey) {
+                resultDiv.innerHTML = '<div class="error">请先在主页面配置并保存千问 API Key</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = `<div class="loading">开始分析: ${file.name}<br>提示词: ${prompt}<br>分析中，请稍候...</div>`;
+            
+            try {
+                const imageUrl = await fileToDataUrl(file);
+                
+                const response = await fetch(config.qwenApiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: config.model,
+                        messages: [
+                            {
+                                role: 'user',
+                                content: [
+                                    { type: 'text', text: prompt },
+                                    { type: 'image_url', image_url: { url: imageUrl } }
+                                ]
+                            }
+                        ],
+                        max_tokens: 2000
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const result = data.choices?.[0]?.message?.content || '未收到分析结果';
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>分析完成！</strong><br>
+                            结果长度: ${result.length} 字符
+                        </div>
+                        <div class="result">${result}</div>
+                    `;
+                } else {
+                    let errorMessage = `HTTP ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        errorMessage = errorData.error?.message || errorData.message || errorMessage;
+                    } catch (parseError) {
+                        errorMessage = `${errorMessage}`;
+                    }
+                    resultDiv.innerHTML = `<div class="error">千问接口错误: ${errorMessage}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">分析过程出错: ${error.message}</div>`;
+            }
+        }
+
+        function fileToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 页面加载时自动检查配置
+        window.addEventListener('load', testConfig);
+    </script>
+</body>
+</html>

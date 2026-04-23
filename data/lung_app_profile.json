@@ -1,0 +1,12 @@
+{
+  "appName": "跨模态影像分割服务",
+  "processPattern": "medseg-service|cross-modal-seg|pulmonary-service",
+  "versionFile": "/opt/medseg/version.txt",
+  "startupCommand": "/opt/medseg/start.sh",
+  "notes": "将 processPattern、versionFile 和 logPaths 替换为真实分割服务配置即可接入。",
+  "logPaths": [
+    "/var/log/medseg/app.log",
+    "/var/log/medseg/error.log",
+    "logs/lung-function-service.log"
+  ]
+}
